@@ -1,164 +1,116 @@
 # Website Yayasan Natural Kapital Indonesia (YNKI)
 
-Portal web resmi Yayasan Natural Kapital Indonesia (YNKI) yang mengintegrasikan halaman publik berkinerja tinggi, komponen visual interaktif 3D WebGL, sistem animasi scroll reveal responsif, proteksi keamanan login & sesi, halaman error kustom, serta panel admin Content Management System (CMS) berbasis Laravel.
+Portal web publik dan Content Management System (CMS) internal Yayasan Natural Kapital Indonesia (YNKI). Aplikasi ini berjalan menggunakan PHP 8.2, Laravel 11, MariaDB 10.11, Nginx, dan Docker Compose.
 
----
+## Arsitektur Sistem
 
-## 📌 Ringkasan Arsitektur
+Aplikasi ini menggabungkan halaman Blade dinamis berbasis database dengan arsip artikel statis lama:
 
-Website ini mengusung arsitektur **Hybrid Laravel**:
+1. **Halaman publik (`resources/views/public/`)**: `HomeController`, `PageContentController`, dan `PublicArticleController` menyajikan halaman profil, program, portofolio, transparansi laporan, tim, galeri foto/video, serta artikel literasi. Halaman beranda memuat galeri mitra 3D WebGL melalui `public/assets/js/ynki-circular-gallery.js`.
+2. **Handler fallback dan halaman 404 (`routes/web.php`, `resources/views/errors/404.blade.php`)**: Laravel melayani arsip HTML statis dari `resources/legacy_articles/` melalui rute kategori maupun `Route::fallback`, mempertahankan navigasi dan footer YNKI pada halaman error 404, serta mengembalikan HTTP `410 Gone` untuk URL lama (`/profil`, `/program`, `/kebijakan-privasi`).
+3. **Panel admin CMS (`/admin/dashboard`)**: Dilindungi autentikasi di `/masuk`, middleware anti-cache `PreventBackHistory`, pengecekan role `EnsureUserRole`, dan pencatatan aktivitas ke tabel `activity_logs`.
 
-1. **Frontend Dinamis & Template Engine (Blade)**:
-   - Halaman utama/beranda dimuat melalui `resources/views/public/home.blade.php` oleh `HomeController`.
-   - Menggunakan sistem styling terpadu `assets/css/ynki-responsive-system.css` dan interaksi `assets/js/ynki-footer.js`.
-   - Terintegrasi dengan database untuk konten dinamis: artikel riset, portofolio program, transparansi, serta tim ahli.
-2. **WebGL 3D Interactive Gallery**:
-   - Bagian *Mitra & Pendukung Kami* di beranda ditenagai komponen 3D WebGL OGL Circular Gallery (`assets/js/ynki-circular-gallery.js`).
-3. **Universal Subpage Fallback & Custom 404 Error Handler**:
-   - Router Laravel (`routes/web.php`) melayani subhalaman tematik, laporan riset, serta arsip statis.
-   - Halaman error kustom di `resources/views/errors/404.blade.php` mempertahankan header & footer bawaan halaman beranda, sehingga pengguna tetap berada di ekosistem navigasi YNKI jika mengakses URL yang tidak ada.
-4. **Admin Panel CMS & Security (Protected)**:
-   - Panel admin di `/admin/dashboard` dilindungi autentikasi, anti-cache middleware (`PreventBackHistory`), dan deteksi bfcache browser.
-   - Halaman login admin diproteksi di URL kustom `/masuk` dengan sistem limitasi percobaan per perangkat (IP), hitung mundur lockout, dan fitur sembunyikan/tampilkan kata sandi.
+## Role Pengguna dan Hak Akses
 
----
+Akses dashboard admin dibagi menjadi tiga role melalui `App\Http\Middleware\EnsureUserRole`:
 
-## 🚀 Cara Menjalankan Website (Lokal / Development)
+| Role | Label Sidebar | Modul yang Dapat Diakses |
+|---|---|---|
+| `superadmin` | YNKI Superadmin | Seluruh modul admin tanpa batasan |
+| `editor` | YNKI Editor | Tim & Pengurus, Komponen LGOS, Portofolio, Artikel (8 kategori), Liputan Media, Story Foto & Video, Pesan Kontak, Ikut Serta |
+| `finance` | YNKI Finance | Dokumen Transparansi & Keuangan, Pesan Kontak, Ikut Serta |
 
-### Opsi 1: Menggunakan Docker Compose (Direkomendasikan)
-Stack Docker telah dikonfigurasi lengkap dengan PHP-FPM, Nginx, MariaDB, dan phpMyAdmin:
+## Fitur Utama
 
-1. **Jalankan Container**:
+### Publik Website
+
+- Beranda (`/`) berisi profil yayasan, capaian program, serta galeri mitra 3D WebGL.
+- Tentang Kami terdiri dari `/sejarah-visi-misi`, `/tim` (`/tim-ynki`), `/lgos`, `/portofolio` (beserta detail `/portofolio/{slug}`), dan `/transparansi` (`/annual-report`). Halaman `/tim` menampilkan foto anggota dalam rasio aslinya (`object-fit: contain`) tanpa efek zoom.
+- Program Kami mencakup `/landscape-governance`, `/natural-capital`, `/sustainable-commodity`, `/landscape-intelligence`, dan `/institutional-partnership`.
+- Dampak, Literasi, & Media mencakup `/dampak`, `/kisah-perubahan`, `/liputan-media`, `/news-features`, `/penelitian-laporan`, `/analisis-kebijakan`, `/perspektif-budaya`, `/perspektif-perempuan`, `/data-spasial-dan-gis`, `/story-foto-video`, dan pembaca artikel CMS di `/artikel-cms/{slug}`.
+- Interaksi publik menyediakan formulir relawan/kemitraan di `/ikut-terlibat` (`/ikut-serta`) dan formulir pesan di `/kontak-kami` (`/hubungi-kami`). Rute `/donasi` diarahkan ke `/kontak-kami`.
+- Peta situs XML tersedia di `/sitemap.xml`.
+
+### Dashboard Admin CMS
+
+- **Grafik views artikel per halaman**: Bar chart vertikal di dashboard (`superadmin` dan `editor`) merangkum total `views_count` dari seluruh artikel aktif yang dikelompokkan per kategori halaman, lengkap dengan tautan langsung ke daftar artikel tiap kategori.
+- **Manajemen artikel dan nama penulis**: Mendukung 8 kategori artikel, editor teks Quill, unggah gambar sampul WebP dan lampiran PDF, serta field `author_name` yang tampil pada halaman publik dalam format `Nama Akun Role (Nama Penulis)`.
+- **Story Foto & Video**: Formulir tambah dan edit foto mendukung unggah hingga 3 foto dokumentasi sekaligus ke dalam satu card galeri (`gallery_images`) dengan thumbnail switcher di halaman publik, atau unggah/tautan video (YouTube, Instagram, Facebook, TikTok, dan file MP4/WebM/MOV).
+- **Manajemen Tim & Pengurus**: Form tambah anggota mengisi kolom urutan tampilan secara otomatis berdasarkan urutan tertinggi terakhir (`max(sort_order) + 1`) dan tetap dapat diedit manual.
+- **Audit trail**: Dashboard mencatat aktivitas login, logout, pemblokiran percobaan masuk, serta perubahan data dengan pagination 10 baris per halaman dan normalisasi IP lokal/proxy.
+
+## Menjalankan Aplikasi Secara Lokal
+
+### Opsi 1: Docker Compose
+
+Konfigurasi `docker-compose.yml` menjalankan empat service (`ynki-app` PHP-FPM 8.2, `ynki-nginx`, `ynki-db` MariaDB 10.11 pada container `ynki_mysql_db`, dan `ynki-pma`):
+
+1. Jalankan container:
    ```bash
    docker compose up -d
    ```
-2. **Akses Layanan**:
-   - **Website & Portal**: http://localhost:8000
-   - **phpMyAdmin (Manajemen DB)**: http://127.0.0.1:8080
-
----
-
-### Opsi 2: Menggunakan PHP Lokal
-
-#### Prasyarat:
-- **PHP** >= 8.2
-- **Composer**
-- **Database**: MySQL/MariaDB atau SQLite
-
-#### Langkah Menjalankan:
-1. **Instalasi Dependensi PHP**:
+2. Jalankan migrasi dan seeder bila database masih kosong:
    ```bash
-   composer install
+   docker compose exec -T ynki-app php artisan migrate --seed
    ```
-2. **Konfigurasi Environment**:
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-3. **Migrasi Database & Seeder**:
-   ```bash
-   php artisan migrate --seed
-   ```
-4. **Symlink Storage & Aset Publik**:
-   ```bash
-   php artisan storage:link
-   ```
-5. **Jalankan Server**:
-   ```bash
-   php artisan serve
-   ```
-   Akses melalui browser di: **http://127.0.0.1:8000**
+3. Akses layanan lokal:
+   - Website: `http://localhost:8000`
+   - Panel admin: `http://localhost:8000/masuk`
+   - phpMyAdmin: `http://127.0.0.1:8080`
 
----
+Karena `docker/php/local.ini` mengaktifkan `opcache.validate_timestamps = 0`, bersihkan cache view dan restart container PHP setelah mengubah file PHP atau Blade:
 
-## 🌟 Fitur-Fitur Utama
+```bash
+docker compose exec -T ynki-app php artisan view:clear
+docker compose restart ynki-app
+```
 
-### 1. Halaman Publik & Konten Tematik
-- **Beranda Interaktif**: Banner video/gambar, profil yayasan, counter statistik capaian, dan slider visual.
-- **3D Circular Gallery Mitra & Pendukung**: Animasi melingkar tiga dimensi interaktif menggunakan WebGL (OGL) untuk mitra kolaborasi YNKI.
-- **Sistem Tata Kelola Lanskap (STL / LGOS)**: Informasi sistem operasi 8 komponen terintegrasi YNKI.
-- **Subhalaman Publik Lengkap**:
-  - `/sejarah-visi-misi` (Sejarah, Visi & Misi Yayasan)
-  - `/tim` (Profil Pengurus & Tim Ahli YNKI)
-  - `/portofolio` (Rekam Jejak & Program Perubahan)
-  - `/landscape-governance` (Program Landscape Governance)
-  - `/natural-capital` (Natural Capital & Restoration)
-  - `/sustainable-commodity` (Sustainable Commodity System)
-  - `/landscape-intelligence` (Pengetahuan Lanskap & Inovasi)
-  - `/institutional-partnership` (Institutional Sustainability & Partnership)
-  - `/dampak` & `/kisah-perubahan` (Capaian Lapangan & Cerita Masyarakat)
-  - `/liputan-media` & `/kategori/news-features` (Publikasi Berita & Media)
-  - `/penelitian-laporan` & `/analisis-kebijakan` (Pustaka Dokumen Riset)
-  - `/perspektif-budaya`, `/data-spasial-dan-gis`, `/stori-foto-video`
-  - `/kontak-kami` & `/ikut-terlibat` (Formulir Kontak & Pendaftaran Relawan)
+### Opsi 2: PHP Lokal Tanpa Docker
 
-### 2. Halaman Error 404 Kustom Berstandar Brand
-- Menangkap semua URL yang tidak valid atau salah ketik (contoh: `/profil`).
-- Mempertahankan **header navigasi** (desktop dropdown & hamburger mobile) serta **footer lengkap** yang identik dengan halaman beranda.
-- Dilengkapi tombol navigasi cepat kembali ke beranda, formulir kontak, dan rekomendasi halaman populer.
+Prasyarat: PHP 8.2 dengan ekstensi `gd`, Composer, dan MariaDB/MySQL.
 
-### 3. Keamanan Portal Masuk Admin (`/masuk`)
-- **URL Login Tersembunyi**: Login admin dapat diakses melalui `/masuk` (bukan `/login` default).
-- **Proteksi Brute-Force Berbasis Perangkat**: Membatasi 3 kali kesalahan input email/password berturut-turut per alamat IP perangkat.
-- **Pemblokiran Sementara & Countdown Timer**: Perangkat yang terblokir akan dikunci selama 5 menit, form input dinonaktifkan (`disabled readonly`), dan timer hitung mundur tetap berjalan bahkan setelah halaman direfresh.
-- **Toggle Kata Sandi**: Fitur *hide / unhide password* interaktif dengan ikon mata SVG.
-- **Pengingat Sesi**: Opsi *Remember Me* untuk mempertahankan sesi login terenkripsi.
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
 
-### 4. Panel Admin CMS (`/admin/dashboard`) & Proteksi Sesi
-- **Anti-Cache & Anti-Undo Logout**: Dilengkapi middleware `PreventBackHistory` serta pendeteksi BFCache browser (`pageshow`). Saat admin menekan tombol **Keluar**, sesi langsung dibersihkan dan jika pengguna menekan tombol *Back/Undo* browser, halaman otomatis ter-refresh dan terlempar ke halaman `/masuk`.
-- **Manajemen Pesan Masuk**: Inbox pesan dari formulir kontak publik lengkap dengan status baca/belum baca.
-- **Pusat Partisipasi & Donasi**: Rekapitulasi relawan dan donasi masuk.
-- **Manajemen Konten CMS**: CRUD artikel, tim, transparansi dokumen, dan rekam jejak portofolio program.
-
----
-
-## 📂 Struktur Direktori Proyek
+## Struktur Direktori Utama
 
 ```plaintext
 naturalkapital/
 ├── app/
 │   ├── Http/
 │   │   ├── Controllers/
-│   │   │   ├── Admin/         # Controller CMS (Dashboard, Donasi, Pesan, dll.)
-│   │   │   ├── Auth/          # LoginController (login /masuk, throttle, lockout, logout)
-│   │   │   └── Public/        # Controller Halaman Publik (HomeController, dll.)
-│   │   └── Middleware/        # PreventBackHistory.php (Anti-cache browser setelah logout)
-│   └── Models/                # Eloquent Models (User, ActivityLog, ContactMessage, dll.)
-├── assets/
-│   ├── css/                   # ynki-responsive-system.css, tema warna resmi & responsive layout
-│   ├── js/                    # ynki-circular-gallery.js, ynki-footer.js, drawer & interaksi UI
-│   └── images/                # Dokumentasi visual, logo mitra, foto kegiatan
-├── docker/                    # Konfigurasi container PHP-FPM dan Nginx
-├── docker-compose.yml         # Orkestrasi container (ynki-app, ynki-nginx, ynki-db, ynki-pma)
-├── public/                    # Document root publik web server
+│   │   │   ├── Admin/         # Dashboard, Artikel, Tim, LGOS, Portofolio, Transparansi, Media, Pesan, Partisipasi
+│   │   │   ├── Auth/          # LoginController (/masuk, rate limit per IP, logout)
+│   │   │   └── Public/        # HomeController, PageContentController, PublicArticleController, SitemapController
+│   │   └── Middleware/        # EnsureUserRole.php, PreventBackHistory.php
+│   └── Models/                # User, Article, ArticleCategory, MediaStory, TeamMember, ActivityLog, dll.
+├── database/
+│   ├── migrations/            # Skema tabel publik, CMS, audit log, dan kolom tambahan
+│   └── seeders/               # DatabaseSeeder akun awal dan data contoh
+├── docker/                    # Dockerfile PHP-FPM, local.ini, dan konfigurasi Nginx
+├── docker-compose.yml         # Definisi service ynki-app, ynki-nginx, ynki-db, dan ynki-pma
+├── public/
+│   └── assets/                # CSS responsif, JS galeri WebGL/footer, dan gambar statis
 ├── resources/
+│   ├── legacy_articles/       # Arsip artikel HTML statis lama
 │   └── views/
-│       ├── admin/             # View Blade Dashboard & Modul CMS
-│       ├── auth/              # View Blade Login (login.blade.php)
-│       ├── errors/            # View Blade Error Kustom (404.blade.php)
-│       ├── layouts/           # Master Layout (admin.blade.php, app.blade.php)
-│       └── public/            # View Blade Halaman Publik (home.blade.php, dll.)
-├── routes/
-│   └── web.php                # Rute publik, admin CMS, URL /masuk, dan fallback handler
-└── database/                  # File migrasi skema tabel & data seeder awal
+│       ├── admin/             # Tampilan dashboard dan modul CRUD CMS
+│       ├── auth/              # Halaman login (/masuk)
+│       ├── errors/            # Halaman 404 kustom
+│       ├── layouts/           # Master layout admin.blade.php dan app.blade.php
+│       ├── pagination/        # Template pagination clearfix
+│       └── public/            # Halaman publik website YNKI
+└── routes/
+    └── web.php                # Rute publik, rute /masuk, grup rute admin ber-role, dan fallback
 ```
 
----
+## Identitas Visual dan Keamanan
 
-## 🎨 Identitas Visual & Desain Sistem
-
-- **Pondasi Brand**: Hijau Alam `#117710` (Elemen utama, navbar baris atas, footer, judul section).
-- **Aksen Sorotan**: Oranye `#FF8000` (Badge status, tag, highlight teks hero).
-- **Aksen Sekunder**: Ungu `#8000FF` & Biru `#A0D2F5` (Tag kategori riset dan tombol sekunder).
-- **CTA Utama**: Merah Komitmen `#B22231` (Tombol donasi dan aksi penting).
-- **Tipografi**: `Montserrat` (Judul & Heading) dipadukan dengan `Inter` (Body & Teks Bacaan).
-- **Responsivitas**: Adaptif penuh pada resolusi Desktop, Laptop, Tablet, serta Ponsel Cerdas.
-
----
-
-## 🔒 Praktik Keamanan Sistem
-
-- Seluruh formulir web publik dan panel admin dilindungi verifikasi token CSRF.
-- Pembatasan laju request (*Rate Limiting*) pada pengiriman form dan percobaan otentikasi.
-- Header no-cache HTTP pada area sensitif untuk mencegah pembacaan data pribadi dari cache browser pengguna umum.
-- Isolasi port internal database pada konfigurasi Docker jaringan tertutup.
+- Palet warna menggunakan hijau `#117710` pada situs publik, `#0F5132` dan `#072214` pada panel admin, serta aksen `#FF8000` dengan tipografi `Montserrat` dan `Inter`.
+- Login admin tersembunyi di `/masuk` (tidak ditautkan di navbar/footer publik), dibatasi 3 kali gagal per IP sebelum dikunci selama 5 menit (`RateLimiter`), serta dilindungi proteksi CSRF, header no-cache (`PreventBackHistory`), dan jaringan internal Docker untuk MariaDB.
