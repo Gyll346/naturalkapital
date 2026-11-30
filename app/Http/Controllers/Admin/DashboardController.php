@@ -47,6 +47,8 @@ class DashboardController extends Controller
             ->sortByDesc('views')
             ->values();
 
+        $womenCount = $articleViewsByPage->firstWhere('slug', 'perspektif-perempuan')['articles'] ?? 0;
+
         // 3. Interaksi & Partisipasi
         $totalContactMessagesCount = 0;
         $unreadContactMessagesCount = 0;
@@ -85,6 +87,7 @@ class DashboardController extends Controller
             'researchCount',
             'policyCount',
             'cultureCount',
+            'womenCount',
             'gisCount',
             'kisahCount',
             'liputanCount',

@@ -374,6 +374,22 @@
                 </div>
             </div>
 
+            <!-- Perspektif Perempuan -->
+            <div style="background: #fbfdfc; border: 1.5px solid #d2e8d1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="background: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px;">PUSTAKA</span>
+                        <strong style="color: #1d4ed8; font-size: 13px;">{{ $womenCount }} Artikel</strong>
+                    </div>
+                    <h4 style="font-size: 15px; font-weight: 700; color: #0e241b; margin: 0 0 6px;">Perspektif Perempuan</h4>
+                    <p style="font-size: 12.5px; color: #536b5f; margin: 0 0 14px; line-height: 1.5;">Gagasan, riset, dan peran perempuan dalam pengelolaan sumber daya alam dan keadilan lanskap.</p>
+                </div>
+                <div style="display: flex; gap: 8px; border-top: 1px solid #eef4f0; padding-top: 12px;">
+                    <a href="{{ route('admin.articles.create') }}" class="btn-action btn-primary" style="font-size: 12px; padding: 6px 12px;">+ Tulis Artikel</a>
+                    <a href="{{ route('admin.articles.index', ['category' => 'perspektif-perempuan']) }}" class="btn-action btn-outline" style="font-size: 12px; padding: 6px 12px;">Kelola Artikel</a>
+                </div>
+            </div>
+
             <!-- 9. Data Spasial & GIS -->
             <div style="background: #fbfdfc; border: 1.5px solid #d2e8d1; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
