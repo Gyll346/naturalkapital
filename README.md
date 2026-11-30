@@ -113,4 +113,3 @@ naturalkapital/
 ## Identitas Visual dan Keamanan
 
 - Palet warna menggunakan hijau `#117710` pada situs publik, `#0F5132` dan `#072214` pada panel admin, serta aksen `#FF8000` dengan tipografi `Montserrat` dan `Inter`.
-- Login admin tersembunyi di `/masuk` (tidak ditautkan di navbar/footer publik), dibatasi 3 kali gagal per IP sebelum dikunci selama 5 menit (`RateLimiter`), serta dilindungi proteksi CSRF, header no-cache (`PreventBackHistory`), dan jaringan internal Docker untuk MariaDB.
