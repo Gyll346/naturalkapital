@@ -266,7 +266,8 @@
       var targetElem = document.getElementById(targetId) || document.querySelector('#' + targetId) || document.querySelector('[name="' + targetId + '"]');
       if (targetElem) {
         e.preventDefault();
-        var headerOffset = 30;
+        var headerEl = document.querySelector('.fusion-tb-header');
+        var headerOffset = (headerEl ? headerEl.getBoundingClientRect().height : 0) + 16;
         var elementPosition = targetElem.getBoundingClientRect().top;
         var offsetPosition = elementPosition + (window.pageYOffset || document.documentElement.scrollTop) - headerOffset;
         
@@ -320,7 +321,7 @@
           left: -9999px !important;
         }
 
-        /* GUARANTEE HEADER STACKS ON TOP OF HERO & ALL PAGE SECTIONS */
+        /* Keep header ancestors unclipped so sticky navbar and dropdowns stay on top */
         #boxed-wrapper,
         #wrapper,
         .fusion-wrapper {
@@ -328,10 +329,19 @@
           position: relative !important;
         }
 
+        #wrapper .fusion-tb-header,
+        .fusion-tb-header {
+          position: sticky !important;
+          top: 0 !important;
+          z-index: 999999999 !important;
+          overflow: visible !important;
+          transform: none !important;
+          filter: none !important;
+        }
+
         header,
         #fusion-header,
         .fusion-header,
-        .fusion-tb-header,
         .fusion-header-wrapper,
         .fusion-fullwidth.fusion-builder-row-1 {
           position: relative !important;
