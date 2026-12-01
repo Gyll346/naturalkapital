@@ -885,8 +885,10 @@ html, body {
   overflow: visible !important;
   transform: none !important;
   filter: none !important;
-  background: rgba(255, 255, 255, 0.98) !important;
-  background-color: rgba(255, 255, 255, 0.98) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
   border-bottom: 1px solid rgba(17, 119, 16, 0.12) !important;
   box-shadow: 0 4px 16px rgba(14, 36, 17, 0.08) !important;
 }
