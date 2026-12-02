@@ -91,14 +91,25 @@
                                 <strong style="color: var(--primary-dark); font-size: 13.5px;">{{ $p->name }}</strong>
                             </td>
                             <td>
+                                @php
+                                    $gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' . urlencode($p->email) . '&su=' . urlencode('Konfirmasi Pendaftaran Partisipasi YNKI - ' . $p->name);
+                                    $waNumber = $p->phone ? preg_replace('/^0/', '62', preg_replace('/\D+/', '', $p->phone)) : '';
+                                    $waUrl = $waNumber !== '' ? 'https://wa.me/' . $waNumber . '?text=' . urlencode('Halo ' . $p->name . ', kami dari Sekretariat YNKI menindaklanjuti formulir keikutsertaan Anda pada program: ' . str_replace('_', ' ', $p->interest)) : '';
+                                @endphp
                                 <div style="font-size: 12.5px;">
-                                    <a href="mailto:{{ $p->email }}" style="color: var(--primary); text-decoration: none;">{{ $p->email }}</a>
+                                    <a href="{{ $gmailUrl }}" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none;" title="Balas via Gmail">{{ $p->email }}</a>
                                 </div>
-                                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
-                                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $p->phone) }}" target="_blank" style="color: #25d366; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;">
-                                        WA: {{ $p->phone }}
-                                    </a>
-                                </div>
+                                @if ($p->phone)
+                                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
+                                        @if ($waUrl)
+                                            <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" style="color: #25d366; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" title="Hubungi via WhatsApp">
+                                                WA: {{ $p->phone }}
+                                            </a>
+                                        @else
+                                            {{ $p->phone }}
+                                        @endif
+                                    </div>
+                                @endif
                             </td>
                             <td>
                                 @php
