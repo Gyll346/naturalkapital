@@ -25,13 +25,6 @@ class DashboardController extends Controller
         $totalTransparencyCount = TransparencyReport::count();
 
         // 2. Modul Literasi & Pengetahuan
-        $newsCount = Article::whereHas('category', fn($q) => $q->where('slug', 'news-features'))->count();
-        $researchCount = Article::whereHas('category', fn($q) => $q->where('slug', 'penelitian-laporan'))->count();
-        $policyCount = Article::whereHas('category', fn($q) => $q->where('slug', 'analisis-kebijakan'))->count();
-        $cultureCount = Article::whereHas('category', fn($q) => $q->where('slug', 'perspektif-budaya'))->count();
-        $gisCount = Article::whereHas('category', fn($q) => $q->where('slug', 'data-spasial-dan-gis'))->count();
-        $kisahCount = Article::whereHas('category', fn($q) => $q->where('slug', 'kisah-perubahan'))->count();
-        $liputanCount = Article::whereHas('category', fn($q) => $q->where('slug', 'liputan-media'))->count();
         $mediaStoriesCount = MediaStory::count();
         $totalArticlesCount = Article::count();
 
@@ -47,7 +40,15 @@ class DashboardController extends Controller
             ->sortByDesc('views')
             ->values();
 
-        $womenCount = $articleViewsByPage->firstWhere('slug', 'perspektif-perempuan')['articles'] ?? 0;
+        $countsBySlug = $articleViewsByPage->pluck('articles', 'slug');
+        $newsCount = $countsBySlug['news-features'] ?? 0;
+        $researchCount = $countsBySlug['penelitian-laporan'] ?? 0;
+        $policyCount = $countsBySlug['analisis-kebijakan'] ?? 0;
+        $cultureCount = $countsBySlug['perspektif-budaya'] ?? 0;
+        $womenCount = $countsBySlug['perspektif-perempuan'] ?? 0;
+        $gisCount = $countsBySlug['data-spasial-dan-gis'] ?? 0;
+        $kisahCount = $countsBySlug['kisah-perubahan'] ?? 0;
+        $liputanCount = $countsBySlug['liputan-media'] ?? 0;
 
         // 3. Interaksi & Partisipasi
         $totalContactMessagesCount = 0;
