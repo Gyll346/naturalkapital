@@ -38,15 +38,24 @@
     <div class="card-table">
         <!-- Search & Filter Form -->
         <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-            <form action="{{ route('admin.contact-messages.index') }}" method="GET" style="display: flex; gap: 10px; flex-grow: 1; max-width: 450px;">
+            <form action="{{ route('admin.contact-messages.index') }}" method="GET" style="display: flex; gap: 10px; flex-grow: 1; max-width: 600px; flex-wrap: wrap;">
                 @if (request('unread'))
                     <input type="hidden" name="unread" value="{{ request('unread') }}">
                 @endif
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, perihal atau pesan..." class="form-control" style="padding: 8px 12px; font-size: 13px;">
+                <select name="subject" class="form-control" style="width: auto; padding: 8px 12px; font-size: 13px;">
+                    <option value="">Semua Topik / Keperluan</option>
+                    <option value="donasi" {{ request('subject') == 'donasi' ? 'selected' : '' }}>Donasi &amp; Dukungan Pendanaan Program</option>
+                    <option value="kemitraan" {{ request('subject') == 'kemitraan' ? 'selected' : '' }}>Kemitraan &amp; Kerjasama Program</option>
+                    <option value="informasi_program" {{ request('subject') == 'informasi_program' ? 'selected' : '' }}>Pertanyaan Informasi Program</option>
+                    <option value="permintaan_data" {{ request('subject') == 'permintaan_data' ? 'selected' : '' }}>Permintaan Data / Riset / Dokumen</option>
+                    <option value="undangan" {{ request('subject') == 'undangan' ? 'selected' : '' }}>Undangan Seminar / Lokakarya</option>
+                    <option value="lainnya" {{ request('subject') == 'lainnya' ? 'selected' : '' }}>Lainnya</option>
+                </select>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, perihal atau pesan..." class="form-control" style="flex: 1; min-width: 180px; padding: 8px 12px; font-size: 13px;">
                 <button type="submit" class="btn-action btn-primary" style="padding: 8px 14px; font-size: 13px;">
-                    Cari
+                    Filter
                 </button>
-                @if (request('search'))
+                @if (request('search') || request('subject'))
                     <a href="{{ route('admin.contact-messages.index', request('unread') ? ['unread' => 1] : []) }}" class="btn-action btn-outline" style="padding: 8px 12px; font-size: 13px;">Reset</a>
                 @endif
             </form>

@@ -18,6 +18,10 @@ class ContactMessageController extends Controller
             $query->where('is_read', false);
         }
 
+        if ($request->filled('subject')) {
+            $query->where('subject', $request->subject);
+        }
+
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
