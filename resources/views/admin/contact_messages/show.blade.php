@@ -44,6 +44,12 @@
         </div>
     @endif
 
+    @php
+        $gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' . urlencode($message->email) . '&su=' . urlencode('Re: ' . ucfirst(str_replace('_', ' ', $message->subject ?? 'Tanggapan dari YNKI')));
+        $waNumber = $message->phone ? preg_replace('/^0/', '62', preg_replace('/\D+/', '', $message->phone)) : '';
+        $waUrl = $waNumber !== '' ? 'https://wa.me/' . $waNumber . '?text=' . urlencode('Halo ' . $message->name . ', kami dari Yayasan Natural Kapital Indonesia menanggapi pesan Anda...') : '';
+    @endphp
+
     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
         <!-- Konten Pesan Utama -->
         <div class="card-table" style="padding: 28px;">
@@ -71,13 +77,13 @@
             </div>
 
             <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; gap: 12px; flex-wrap: wrap;">
-                <a href="mailto:{{ $message->email }}?subject=Re:%20{{ urlencode($message->subject ?? 'Tanggapan dari YNKI') }}" class="btn-action btn-primary" style="font-size: 13px;">
+                <a href="{{ $gmailUrl }}" target="_blank" rel="noopener noreferrer" class="btn-action btn-primary" style="font-size: 13px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                     Balas via Email ({{ $message->email }})
                 </a>
 
-                @if ($message->phone)
-                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $message->phone) }}?text={{ urlencode('Halo ' . $message->name . ', kami dari Yayasan Natural Kapital Indonesia menanggapi pesan Anda...') }}" target="_blank" class="btn-action" style="font-size: 13px; background: #25d366; color: #ffffff; border: none;">
+                @if ($waUrl)
+                    <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="btn-action" style="font-size: 13px; background: #25d366; color: #ffffff; border: none;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
                         Hubungi via WhatsApp
                     </a>
@@ -100,14 +106,18 @@
                 <div style="margin-bottom: 14px;">
                     <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Alamat Email</div>
                     <div style="font-size: 13.5px; color: var(--primary); margin-top: 3px;">
-                        <a href="mailto:{{ $message->email }}" style="color: inherit; text-decoration: none;">{{ $message->email }}</a>
+                        <a href="{{ $gmailUrl }}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">{{ $message->email }}</a>
                     </div>
                 </div>
 
                 <div style="margin-bottom: 14px;">
                     <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">No. Telepon / WA</div>
                     <div style="font-size: 13.5px; color: var(--text-dark); margin-top: 3px;">
-                        {{ $message->phone ?: 'Tidak dicantumkan' }}
+                        @if ($waUrl)
+                            <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" style="color: #25d366; text-decoration: none; font-weight: 600;">{{ $message->phone }}</a>
+                        @else
+                            {{ $message->phone ?: 'Tidak dicantumkan' }}
+                        @endif
                     </div>
                 </div>
 

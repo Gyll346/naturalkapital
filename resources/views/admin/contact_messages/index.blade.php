@@ -83,14 +83,23 @@
                                 <strong style="color: var(--primary-dark); font-size: 13.5px;">{{ $msg->name }}</strong>
                             </td>
                             <td>
+                                @php
+                                    $gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' . urlencode($msg->email) . '&su=' . urlencode('Re: ' . ucfirst(str_replace('_', ' ', $msg->subject ?? 'Tanggapan dari YNKI')));
+                                    $waNumber = $msg->phone ? preg_replace('/^0/', '62', preg_replace('/\D+/', '', $msg->phone)) : '';
+                                    $waUrl = $waNumber !== '' ? 'https://wa.me/' . $waNumber . '?text=' . urlencode('Halo ' . $msg->name . ', kami dari Yayasan Natural Kapital Indonesia menanggapi pesan Anda.') : '';
+                                @endphp
                                 <div style="font-size: 12.5px;">
-                                    <a href="mailto:{{ $msg->email }}" style="color: var(--primary); text-decoration: none;">{{ $msg->email }}</a>
+                                    <a href="{{ $gmailUrl }}" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none;" title="Balas via Gmail">{{ $msg->email }}</a>
                                 </div>
                                 @if ($msg->phone)
                                     <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
-                                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $msg->phone) }}" target="_blank" style="color: #25d366; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;">
-                                            WhatsApp: {{ $msg->phone }}
-                                        </a>
+                                        @if ($waUrl)
+                                            <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" style="color: #25d366; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" title="Hubungi via WhatsApp">
+                                                WhatsApp: {{ $msg->phone }}
+                                            </a>
+                                        @else
+                                            {{ $msg->phone }}
+                                        @endif
                                     </div>
                                 @endif
                             </td>
