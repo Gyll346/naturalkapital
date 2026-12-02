@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Public\HomeController;
-use App\Http\Controllers\Public\PublicDonationController;
 use App\Http\Controllers\Public\PublicArticleController;
 use App\Http\Controllers\Public\PublicTeamController;
 use App\Http\Controllers\Public\PageContentController;

@@ -1491,7 +1491,6 @@ img {
     padding: 45px 14px !important;
   }
 
-  .ynki-grid-donation,
   .contact-grid-main,
   .programs-grid,
   .impact-grid,
@@ -1527,8 +1526,7 @@ img {
   .btn-cta-second,
   .btn-cta-main-home,
   .btn-cta-second-home,
-  .btn-ghost-home,
-  .btn-submit-donation {
+  .btn-ghost-home {
     width: 100% !important;
     display: flex !important;
     justify-content: center !important;

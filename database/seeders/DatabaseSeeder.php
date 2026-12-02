@@ -5,8 +5,6 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
-use App\Models\DonationAccount;
-use App\Models\DonationProgram;
 use App\Models\TeamCategory;
 use App\Models\TeamMember;
 use App\Models\ArticleCategory;
@@ -50,41 +48,6 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('EditorYNKI2026!'),
                 'role' => 'editor',
                 'status' => 'active',
-            ]
-        );
-
-        // 2. Rekening Bank & QRIS Default
-        DonationAccount::firstOrCreate(
-            ['account_number' => '146-00-1234567-8'],
-            [
-                'bank_name' => 'Bank Mandiri',
-                'account_holder' => 'Yayasan Natural Kapital Indonesia',
-                'branch_name' => 'KC Pontianak',
-                'instructions' => 'Mohon cantumkan nama dan nomor invoice donasi pada berita transfer.',
-                'is_active' => true,
-            ]
-        );
-
-        DonationAccount::firstOrCreate(
-            ['account_number' => '501-123456-7'],
-            [
-                'bank_name' => 'Bank Kalbar',
-                'account_holder' => 'Yayasan Natural Kapital Indonesia',
-                'branch_name' => 'KC Pontianak Utama',
-                'instructions' => 'Transfer langsung ke rekening Bank Pembangunan Daerah Kalbar YNKI.',
-                'is_active' => true,
-            ]
-        );
-
-        // 3. Program Donasi Default
-        DonationProgram::firstOrCreate(
-            ['slug' => 'restorasi-gambut-kalimantan'],
-            [
-                'program_name' => 'Restorasi Gambut & Pencegahan Karhutla',
-                'description' => 'Program restorasi ekosistem gambut terdegradasi bersama komunitas lokal di Kalimantan Barat.',
-                'target_amount' => 500000000.00,
-                'collected_amount' => 0.00,
-                'is_active' => true,
             ]
         );
 

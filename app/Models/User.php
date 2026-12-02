@@ -51,11 +51,6 @@ class User extends Authenticatable
         return $this->hasMany(Article::class, 'author_id');
     }
 
-    public function verifiedDonations()
-    {
-        return $this->hasMany(Donation::class, 'verified_by_user_id');
-    }
-
     public function activityLogs()
     {
         return $this->hasMany(ActivityLog::class, 'user_id');
