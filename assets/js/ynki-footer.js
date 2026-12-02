@@ -10,6 +10,7 @@
 
   var path = location.pathname;
   var emailAddress = 'sekretariat@naturalkapital.or.id';
+  var gmailComposeUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(emailAddress);
   var phoneNumber = '+62 822-5408-0751';
   var phoneClean = '+6282254080751';
 
@@ -19,9 +20,10 @@
 
   var emailElements = footer.querySelectorAll('a[href*="mailto:"], a[href*="naturalkapital.or.id"], .ynki-email-link, .ynki-email-copy-btn');
   emailElements.forEach(function (el) {
-    el.setAttribute('href', 'mailto:' + emailAddress);
+    el.classList.add('ynki-email-link');
+    el.setAttribute('href', gmailComposeUrl);
     el.setAttribute('target', '_blank');
-    el.setAttribute('rel', 'noopener');
+    el.setAttribute('rel', 'noopener noreferrer');
     el.style.color = '#ffffff';
     el.style.textDecoration = 'none';
     el.style.cursor = 'pointer';
@@ -34,9 +36,7 @@
     el.style.gap = '8px';
     el.title = 'Kirim email ke ' + emailAddress;
     el.innerHTML = '<span class="ynki-email-text" style="color:#ffffff;font-weight:600;word-break:break-all;overflow-wrap:anywhere;">' + emailAddress + '</span>';
-    el.onclick = function (e) {
-      window.location.href = 'mailto:' + emailAddress;
-    };
+    el.onclick = null;
 
     var pParent = el.closest('p');
     if (pParent) {
