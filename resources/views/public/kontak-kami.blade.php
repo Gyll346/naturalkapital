@@ -3219,7 +3219,10 @@
                   <div class="contact-info-text">
                     <h4>Email Resmi:</h4>
                     <p>
-                      <a href="mailto:sekretariat@naturalkapital.or.id"
+                      <a
+                        href="https://mail.google.com/mail/?view=cm&fs=1&to=sekretariat@naturalkapital.or.id"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         >sekretariat@naturalkapital.or.id</a
                       >
                     </p>
