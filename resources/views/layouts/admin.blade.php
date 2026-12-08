@@ -671,6 +671,15 @@
                 </a>
             </li>
 
+            @if (auth()->user()->isSuperAdmin())
+            <li class="menu-item">
+                <a class="menu-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
+                    Manajemen User
+                </a>
+            </li>
+            @endif
+
             @if (auth()->user()->isEditor() || auth()->user()->isFinance())
             <li class="menu-category">Tentang Kami</li>
             @if (auth()->user()->isEditor())

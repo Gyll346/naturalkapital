@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\MediaStoryController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\ParticipationController;
 use App\Http\Controllers\Admin\MediaCoverageController;
+use App\Http\Controllers\Admin\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -162,6 +163,11 @@ Route::prefix('admin')->middleware(['auth', 'prevent-back'])->name('admin.')->gr
         Route::resource('media-stories', MediaStoryController::class);
         Route::resource('media-coverages', MediaCoverageController::class);
         Route::resource('articles', ArticleController::class);
+    });
+
+    // Manajemen User (Khusus Superadmin)
+    Route::middleware('role:superadmin')->group(function () {
+        Route::resource('users', UserController::class)->except(['show']);
     });
 });
 

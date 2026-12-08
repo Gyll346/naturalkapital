@@ -51,6 +51,14 @@ class LoginController extends Controller
         }
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            if (Auth::user()->status !== 'active') {
+                Auth::logout();
+
+                return back()->withErrors([
+                    'email' => 'Akun Anda sedang dinonaktifkan. Hubungi Superadmin.',
+                ])->onlyInput('email');
+            }
+
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
