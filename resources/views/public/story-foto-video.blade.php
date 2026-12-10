@@ -3506,7 +3506,7 @@
                       <div class="stats-row">
                         <div class="stat-box">
                           <div class="stat-num">
-                            {{ count($photos) }}
+                            {{ collect($photos)->sum(fn ($s) => count($s->photo_paths)) }}
                           </div>
                           <div class="stat-label">Foto Dokumentasi</div>
                           <p class="stat-desc">
